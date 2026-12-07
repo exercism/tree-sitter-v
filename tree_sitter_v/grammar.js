@@ -106,6 +106,7 @@ module.exports = grammar({
 		[$.reference_expression, $.type_reference_expression],
 		[$.is_expression],
 		[$._expression_without_blocks, $.element_list],
+		[$._max_group, $.literal_attribute],
 	],
 
 	rules: {
@@ -451,6 +452,8 @@ module.exports = grammar({
 				$._max_group,
 				$.array_creation,
 				$.fixed_array_creation,
+				// `[]string` with no `{}`: an old way to write `[]string{}`
+				prec.dynamic(-1, $.array_type),
 				$.unary_expression,
 				$.receive_expression,
 				$.binary_expression,
@@ -525,6 +528,8 @@ module.exports = grammar({
 				PREC.primary,
 				choice(
 					seq(field('function', token('json.decode')), field('arguments', $.special_argument_list)),
+					// `?int(none)`: a cast to an option type
+					seq(field('name', $.option_type), field('arguments', $.argument_list)),
 					seq(
 						field('name', $._expression),
 						optional(field('type_parameters', $.type_parameters)),
@@ -1025,7 +1030,22 @@ module.exports = grammar({
 				field('element', $.plain_type),
 			),
 
-		array_type: ($) => prec.right(PREC.primary, seq('[', ']', field('element', $.plain_type))),
+		array_type: ($) =>
+			prec.right(
+				PREC.primary,
+				seq(
+					'[',
+					']',
+					field('element', choice($.plain_type, alias($._nested_array_plain_type, $.plain_type))),
+				),
+			),
+
+		// The inner `[` of `[][]int{}` follows `]` directly, so it lexes as the
+		// immediate `[` of an index expression.
+		_nested_array_plain_type: ($) => alias($._nested_array_type, $.array_type),
+
+		_nested_array_type: ($) =>
+			prec.right(PREC.primary, seq(token.immediate('['), ']', field('element', $.plain_type))),
 
 		pointer_type: ($) => prec(PREC.match_arm_type, seq('&', $.plain_type)),
 
@@ -1228,7 +1248,9 @@ module.exports = grammar({
 
 		// ['/query']
 		// @['/query']
-		literal_attribute: ($) => prec(PREC.attributes, $.literal),
+		// `{ ['a'] }` is a block that holds an array, and `['/query'] fn f()` is an
+		// attribute, so the parser keeps both readings until one fails.
+		literal_attribute: ($) => prec.dynamic(1, prec(PREC.resolve, $.literal)),
 
 		value_attribute: ($) =>
 			prec(

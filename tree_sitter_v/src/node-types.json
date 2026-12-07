@@ -12,6 +12,10 @@
         "named": true
       },
       {
+        "type": "array_type",
+        "named": true
+      },
+      {
         "type": "as_type_cast_expression",
         "named": true
       },
@@ -836,6 +840,10 @@
         "types": [
           {
             "type": "_expression",
+            "named": true
+          },
+          {
+            "type": "option_type",
             "named": true
           }
         ]
@@ -2573,6 +2581,10 @@
           "named": true
         },
         {
+          "type": "array_type",
+          "named": true
+        },
+        {
           "type": "as_type_cast_expression",
           "named": true
         },
@@ -3428,6 +3440,10 @@
       "types": [
         {
           "type": "array_creation",
+          "named": true
+        },
+        {
+          "type": "array_type",
           "named": true
         },
         {

@@ -2326,6 +2326,14 @@
           "name": "fixed_array_creation"
         },
         {
+          "type": "PREC_DYNAMIC",
+          "value": -1,
+          "content": {
+            "type": "SYMBOL",
+            "name": "array_type"
+          }
+        },
+        {
           "type": "SYMBOL",
           "name": "unary_expression"
         },
@@ -2693,6 +2701,27 @@
                 "content": {
                   "type": "SYMBOL",
                   "name": "special_argument_list"
+                }
+              }
+            ]
+          },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "FIELD",
+                "name": "name",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "option_type"
+                }
+              },
+              {
+                "type": "FIELD",
+                "name": "arguments",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "argument_list"
                 }
               }
             ]
@@ -7214,6 +7243,57 @@
             "type": "FIELD",
             "name": "element",
             "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "plain_type"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_nested_array_plain_type"
+                  },
+                  "named": true,
+                  "value": "plain_type"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "_nested_array_plain_type": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_nested_array_type"
+      },
+      "named": true,
+      "value": "array_type"
+    },
+    "_nested_array_type": {
+      "type": "PREC_RIGHT",
+      "value": 7,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "IMMEDIATE_TOKEN",
+            "content": {
+              "type": "STRING",
+              "value": "["
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "]"
+          },
+          {
+            "type": "FIELD",
+            "name": "element",
+            "content": {
               "type": "SYMBOL",
               "name": "plain_type"
             }
@@ -8503,11 +8583,15 @@
       ]
     },
     "literal_attribute": {
-      "type": "PREC",
-      "value": 10,
+      "type": "PREC_DYNAMIC",
+      "value": 1,
       "content": {
-        "type": "SYMBOL",
-        "name": "literal"
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "SYMBOL",
+          "name": "literal"
+        }
       }
     },
     "value_attribute": {
@@ -8608,6 +8692,10 @@
     [
       "_expression_without_blocks",
       "element_list"
+    ],
+    [
+      "_max_group",
+      "literal_attribute"
     ]
   ],
   "precedences": [],

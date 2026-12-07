@@ -511,29 +511,32 @@ Qualified type initializer for pointer
       (type_initializer_body))))
 
 ================================================================================
-Deep array initialization (TODO)
+Deep array initialization
 ================================================================================
 [][]u8{len: 20, cap: 20}
 --------------------------------------------------------------------------------
 
 (source_file
   (simple_statement
-    (index_expression
-      (array_creation)
-      (reference_expression
-        (MISSING identifier))))
-  (simple_statement
-    (reference_expression
-      (identifier)))
-  (simple_statement
-    (map_init_expression
-      (map_keyed_element
-        (reference_expression
-          (identifier))
-        (literal
-          (int_literal)))
-      (map_keyed_element
-        (reference_expression
-          (identifier))
-        (literal
-          (int_literal))))))
+    (type_initializer
+      (plain_type
+        (array_type
+          (plain_type
+            (array_type
+              (plain_type
+                (type_reference_expression
+                  (identifier)))))))
+      (type_initializer_body
+        (element_list
+          (keyed_element
+            (field_name
+              (reference_expression
+                (identifier)))
+            (literal
+              (int_literal)))
+          (keyed_element
+            (field_name
+              (reference_expression
+                (identifier)))
+            (literal
+              (int_literal))))))))
